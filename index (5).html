@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مَكنوُنِي | مازن مكنوني</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:#0e0e10;--s:#18181c;--t:#f4efe3;--g:#d4af37}.light{--b:#f7f2e7;--s:#fffdf7;--t:#1b1a17;--g:#8a6a10}
+*{box-sizing:border-box;margin:0}body{background:var(--b);color:var(--t);font:16px/1.9 Cairo,sans-serif}
+a{color:var(--g);text-decoration:none}nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:14px;border-bottom:1px solid #d4af3744}
+main{max-width:960px;margin:auto;padding:24px 16px;animation:in .5s}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h1,h2,h3{font-family:Amiri,serif;color:var(--g)}h1{font-size:3rem}.c{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:14px 0}
+.card{background:var(--s);border:1px solid #d4af3733;border-radius:16px;padding:18px}
+.text{font:1.35rem/2.3 Amiri,serif;white-space:pre-wrap}img,video,iframe{max-width:100%;border-radius:12px}
+input,select,textarea,button,.btn{font:inherit;background:var(--s);color:var(--t);border:1px solid #d4af3766;border-radius:10px;padding:8px 14px;margin:4px}
+input,textarea,select{width:100%;margin:5px 0}button,.btn{cursor:pointer;display:inline-block}.nocopy .text{user-select:none}
+</style></head><body><nav id="nav"></nav><main id="app">جارٍ التحميل…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ضع بيانات مشروعك هنا (Project Settings ← API)
+const URL_='PUT_SUPABASE_URL', KEY='PUT_SUPABASE_ANON_KEY';
+const CATS=['غزل','حب','حزن','شوق','فخر','خواطر','شعر حر','قصائد وطنية','تأملات'];
+const TYPES={poem:'قصيدة',pulse:'حين تنبض الكلمات',photo:'صورة',video:'فيديو'};
+const FIELDS={site:'اسم الموقع',name:'اسم الشاعر',logo:'الشعار (نص)',tagline:'الجملة التعريفية',meaning:'معنى الاسم',hero:'رابط الصورة الرئيسية',portrait:'رابط الصورة الشخصية',about:'النبذة',start:'بداية رحلتي',philosophy:'فلسفتي في الكتابة',genres:'أنواع الشعر',works:'أبرز الأعمال',quote:'اقتباس من كتاباتي',whatsapp:'رقم واتساب',facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك',youtube:'يوتيوب'};
+const $=q=>document.querySelector(q), e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const link=u=>/^https?:\/\//.test(u||'')?e(u):'#';
+let db,S={},I=[],admin=false,V_=0;
+
+async function load(){
+ const a=await db.from('items').select('*').order('date',{ascending:false});
+ const b=await db.from('settings').select('data').eq('id',1).single();
+ if(a.error||b.error)throw a.error||b.error; I=a.data;S=b.data.data;
+ const u=(await db.auth.getUser()).data.user; admin=!!u&&(await db.rpc('is_admin')).data===true;
+}
+const of=t=>I.filter(x=>x.type===t&&x.status==='published');
+const card=x=>`<div class="card">${x.cover?`<img loading="lazy" src="${link(x.cover)}">`:''}<h3>${e(x.title)}</h3><small>${e(x.category)} · ${e(x.date)}</small><p class="text">${e((x.body||'').slice(0,100))}…</p><a class="btn" href="#p/${x.id}">اقرأ كاملة</a></div>`;
+const media=x=>x.type==='photo'?`<div class="card"><img loading="lazy" src="${link(x.url)}" alt="${e(x.title)}"><p>${e(x.title)} <small>${e(x.album)}</small></p></div>`:`<div class="card">${x.cover?`<img src="${link(x.cover)}">`:''}<h3>${e(x.title)}</h3><a class="btn" target="_blank" href="${link(x.url)}">▶ مشاهدة</a></div>`;
+const grid=(l,f)=>`<div class="grid">${l.map(f).join('')||'<div class="card">أضف أعمالك من لوحة التحكم.</div>'}</div>`;
+const socials=()=>(S.whatsapp?`<a class="btn" href="https://wa.me/${e(S.whatsapp.replace(/\D/g,''))}">واتساب</a>`:'')+['facebook','instagram','tiktok','youtube'].filter(k=>S[k]).map(k=>`<a class="btn" href="${link(S[k])}">${FIELDS[k]}</a>`).join('');
+
+const V={
+home(){const f=of('poem').find(x=>x.featured),all=of('poem').concat(of('pulse'));const q=S.quote||'';
+ return `<div class="c">${S.hero?`<img src="${link(S.hero)}">`:''}<h1>${e(S.name)}</h1><p class="text">${e(S.tagline)}</p><a class="btn" href="#poems">اقرأ قصائدي</a><a class="btn" href="#about">اكتشف عالمي</a><a class="btn" href="#pulse">حين تنبض الكلمات</a></div>
+ ${f?'<h2>قصيدة مميزة</h2>'+card(f):''}<h2>أحدث القصائد</h2>${grid(of('poem').slice(0,3),card)}<h2>أحدث الصور</h2>${grid(of('photo').slice(0,3),media)}<h2>أحدث الفيديوهات</h2>${grid(of('video').slice(0,3),media)}
+ ${q?`<div class="card c text">${e(q)}</div>`:''}<h2>عن الشاعر</h2><p class="text">${e((S.about||'').slice(0,250))}…</p><div class="c">${socials()}</div>`},
+poems(){return `<h2>قصائدي</h2><input id="q" placeholder="ابحث…" oninput="filter()"><select id="cat" onchange="filter()"><option value="">كل التصنيفات</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><div id="list">${grid(of('poem'),card)}</div>`},
+pulse(){return `<h2>حين تنبض الكلمات</h2>${grid(of('pulse'),card)}`},
+p(id){const x=I.find(i=>i.id===id);if(!x)return 'غير موجود';
+ return `<article class="c">${x.cover?`<img src="${link(x.cover)}">`:''}<h1>${e(x.title)}</h1><small>${e(S.name)} · ${e(x.date)}</small><div class="text">${e(x.body)}</div><button onclick="share()">مشاركة</button>${S.copy?`<button onclick="copy('${x.id}')">نسخ</button>`:''}</article><h2>قصائد مشابهة</h2>${grid(of(x.type).filter(i=>i.id!==id&&i.category===x.category).slice(0,3),card)}`},
+gallery(){return `<h2>الصور</h2>${grid(of('photo'),media)}<h2>الفيديوهات</h2>${grid(of('video'),media)}`},
+about(){return `<div class="c">${S.portrait?`<img src="${link(S.portrait)}">`:''}<h1>${e(S.name)}</h1></div>${['about','start','philosophy','genres','works','quote'].filter(k=>S[k]).map(k=>`<h2>${FIELDS[k]}</h2><p class="text">${e(S[k])}</p>`).join('')}${socials()}`},
+contact(){return `<h2>تواصل معي</h2><p dir="ltr">${e(S.whatsapp)}</p>${socials()}`},
+admin(){if(!admin)return `<h2>دخول المدير</h2><input id="em" type="email" placeholder="الإيميل"><input id="pw" type="password" placeholder="كلمة السر"><button onclick="login()">دخول</button>`;
+ const n=t=>I.filter(x=>x.type===t).length;
+ return `<h2>لوحة التحكم</h2><div class="card">قصائد: ${n('poem')} · صور: ${n('photo')} · فيديوهات: ${n('video')} · زيارات: ${e(V_)}<br>آخر المنشورات: ${I.slice(0,3).map(x=>e(x.title)).join('، ')}</div><button onclick="logout()">خروج</button>
+ <div class="card"><h3>إضافة / تعديل</h3><input type="hidden" id="id"><select id="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="title" placeholder="العنوان أو الوصف"><select id="category">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><textarea id="body" rows="10" placeholder="النص"></textarea><input id="album" placeholder="الألبوم"><input id="url" placeholder="رابط الفيديو أو الصورة"><label>رفع صورة (للمعرض)<input type="file" id="fu" accept="image/*"></label><label>صورة الغلاف / المصغرة<input type="file" id="fc" accept="image/*"></label><input type="hidden" id="cover"><input type="date" id="date"><select id="status"><option value="published">منشور</option><option value="draft">مسودة</option></select><label><input type="checkbox" id="featured" style="width:auto"> قصيدة مميزة</label><br><button onclick="save()">حفظ</button></div>
+ ${I.map(x=>`<div class="card">${e(x.title)} <small>${TYPES[x.type]}${x.status==='draft'?' · مسودة':''}</small><button onclick="edit('${x.id}')">تعديل</button><button onclick="del('${x.id}')">حذف</button></div>`).join('')}
+ <div class="card"><h3>إعدادات الموقع</h3>${Object.entries(FIELDS).map(([k,v])=>`<label>${v}<textarea id="s_${k}" rows="${k==='about'?8:1}">${e(S[k])}</textarea></label>`).join('')}<label><input type="checkbox" id="s_copy" style="width:auto" ${S.copy?'checked':''}> السماح بنسخ النصوص</label><br><button onclick="saveSettings()">حفظ الإعدادات</button></div>`}
+};
+function render(){const [p,id]=(location.hash.slice(1)||'home').split('/');
+ $('#nav').innerHTML=`<a href="#home" title="${e(S.meaning)}" onclick="if(location.hash==='#home')alert(S.meaning)"><b>${e(S.logo||S.site)}</b></a>`+[['home','الرئيسية'],['poems','قصائدي'],['pulse','حين تنبض الكلمات'],['gallery','الصور'],['about','من أنا'],['contact','تواصل معي'],['poems','🔍 بحث']].map(([h,t])=>`<a href="#${h}">${t}</a>`).join('')+`<a href="javascript:alert(S.meaning)">معنى اسمي</a><a href="javascript:theme()">☾/☀</a>`;
+ document.body.classList.toggle('nocopy',!S.copy);$('#app').innerHTML=(V[p]||V.home)(id);scrollTo(0,0)}
+function filter(){const q=$('#q').value,c=$('#cat').value;$('#list').innerHTML=grid(of('poem').filter(x=>(x.title+x.body).includes(q)&&(!c||x.category===c)),card)}
+function theme(){document.documentElement.classList.toggle('light')}
+function share(){navigator.share?navigator.share({url:location.href}):navigator.clipboard.writeText(location.href).then(()=>alert('تم نسخ الرابط'))}
+function copy(id){navigator.clipboard.writeText(I.find(x=>x.id===id).body).then(()=>alert('تم النسخ'))}
+document.addEventListener('copy',ev=>{if(!S.copy&&ev.target.closest?.('.text'))ev.preventDefault()});
+const fail=r=>{if(r.error){alert(r.error.message);throw r.error}return r};
+async function refresh(){await load();render()}
+async function login(){fail(await db.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value}));await refresh()}
+async function logout(){await db.auth.signOut();await refresh()}
+async function upload(id){const f=$(id).files[0];if(!f)return;const n=Date.now()+'.'+f.name.split('.').pop();fail(await db.storage.from('media').upload(n,f));return db.storage.from('media').getPublicUrl(n).data.publicUrl}
+const COLS=['type','title','category','body','album','url','cover','date','status'];
+async function save(){const o={};COLS.forEach(k=>o[k]=$('#'+k).value);o.date||=new Date().toISOString().slice(0,10);
+ o.url=await upload('#fu')||o.url;o.cover=await upload('#fc')||o.cover;o.featured=$('#featured').checked;if($('#id').value)o.id=$('#id').value;
+ fail(await db.from('items').upsert(o));await refresh()}
+function edit(id){const x=I.find(i=>i.id===id);[...COLS,'id'].forEach(k=>$('#'+k).value=x[k]??'');$('#featured').checked=x.featured;$('#id').scrollIntoView();scrollBy(0,-100)}
+async function del(id){if(confirm('حذف نهائي؟')){fail(await db.from('items').delete().eq('id',id));await refresh()}}
+async function saveSettings(){const d={copy:$('#s_copy').checked};Object.keys(FIELDS).forEach(k=>d[k]=$('#s_'+k).value);fail(await db.from('settings').update({data:d}).eq('id',1));await refresh()}
+(async()=>{try{db=supabase.createClient(URL_,KEY);await load();V_=(await db.rpc('hit')).data;addEventListener('hashchange',render);render()}catch(x){$('#app').textContent='الموقع لسه متوصلش بقاعدة البيانات. اتبع خطوات الإعداد. ('+x.message+')'}})();
+</script><style>#ink{position:fixed;top:0;right:0;height:3px;background:var(--g);z-index:9}#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}#tools button{display:flex;gap:6px;align-items:center;color:var(--g)}#tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .7s}#tools button:hover svg{transform:rotate(180deg)}#say{position:fixed;bottom:20px;inset-inline:16px;background:var(--s);border:1px solid var(--g);border-radius:14px;padding:14px;text-align:center;z-index:9}#say:empty{display:none}</style>
+<div id="ink"></div><div id="tools"></div><div id="say" class="text" onclick="this.textContent=''"></div>
+<script>
+const pick=l=>l[Math.random()*l.length|0];let tm,ac;
+const say=t=>{$('#say').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('#say').textContent='',6000)};
+const texts=()=>of('poem').concat(of('pulse'));
+const TOOLS=[
+['الساعة الرملية','M6 3h12M6 21h12M7 3c0 5 10 13 10 18M17 3c0 5-10 13-10 18',()=>{clearInterval(tm);let n=60;say('دقيقة تأمل…');tm=setInterval(()=>{say(--n?'⏳ '+n:'انتهت الدقيقة');if(!n)clearInterval(tm)},1000)}],
+['بوصلة المشاعر','M12 3a9 9 0 1 0 .1 0M15 9l-2 4-4 2 2-4z',()=>{const x=pick(of('poem'));x?location.hash='p/'+x.id:say('لسه مفيش قصايد')}],
+['شظية','M12 2l8 8-4 12-10-3-2-9zM12 2l-2 11 10-3',()=>{const x=pick(texts());say(x?pick(x.body.split('\n').filter(l=>l.trim())):'لسه مفيش نصوص')}],
+['الختم الشمعي','M12 3a9 9 0 1 0 .1 0M12 3l-2 6 4 4-3 4 1 4',()=>say(S.quote||'ضيف اقتباسك من الإعدادات')],
+['صوت المطر','M6 14a4 4 0 1 1 1-8 6 6 0 0 1 11 3 3 3 0 0 1-1 5zM8 17l-1 3M13 17l-1 3M18 17l-1 3',()=>{if(ac){ac.close();ac=null;return}ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()-.5)*.08;const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=b;n.loop=true;f.frequency.value=1200;n.connect(f).connect(ac.destination);n.start()}]];
+TOOLS.forEach(([name,path,fn])=>{const b=document.createElement('button');b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>${name}`;b.onclick=fn;$('#tools').append(b)});
+addEventListener('scroll',()=>$('#ink').style.width=100*scrollY/Math.max(1,document.body.scrollHeight-innerHeight)+'%');
+</script></body></html>
