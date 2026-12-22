@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَكنوُنِي | مازن مكنوني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #151519;
+      --surface-2: #1d1d23;
+      --text: #f4efe6;
+      --muted: #b8b0a2;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    [data-theme="light"] {
+      --bg: #f6f2e9;
+      --surface: #ffffff;
+      --surface-2: #ede6d6;
+      --text: #191816;
+      --muted: #5a5449;
+      --gold: #9a7414;
+      --gold-soft: rgba(154, 116, 20, 0.12);
+      --border: rgba(154, 116, 20, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .protected {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1160px; margin: auto; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand {
+      background: none; border: none; color: var(--gold);
+      font-family: 'Amiri', serif; font-size: 1.65rem; font-weight: 700; cursor: pointer;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links button, .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 14px; font-family: inherit; font-size: 0.92rem; cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .nav-links button.active, .btn.primary {
+      background: var(--gold); color: #111; border-color: var(--gold); font-weight: 700;
+    }
+    .container { max-width: 1160px; margin: auto; padding: 32px 20px 72px; }
+    .hero {
+      background: linear-gradient(145deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border); border-radius: 24px; padding: 48px 28px; text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Amiri', serif; font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .hero .quote {
+      font-family: 'Amiri', serif; font-size: 1.45rem; color: var(--muted);
+      max-width: 720px; margin: 0 auto 24px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    section.page { display: none; }
+    section.page.active { display: block; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .section-title {
+      font-family: 'Amiri', serif; font-size: 2.1rem; color: var(--gold);
+      margin: 32px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .badge {
+      display: inline-block; width: fit-content; background: var(--gold-soft);
+      color: var(--gold); padding: 4px 12px; border-radius: 999px; font-size: 0.82rem;
+    }
+    .poem-text, .prose-text {
+      font-family: 'Amiri', serif; font-size: 1.35rem; white-space: pre-line; line-height: 2.1;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit;
+    }
+    .toolbar input { max-width: 300px; }
+    .toolbar select { max-width: 220px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 26px;
+    }
+    .media-img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .stat strong { display: block; font-size: 1.7rem; color: var(--gold); }
+    footer { text-align: center; color: var(--muted); padding: 28px 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <button class="brand" onclick="openNameModal()">مازن</button>
+      <div class="nav-links">
+        <button class="active" data-page="home" onclick="showPage('home')">الرئيسية</button>
+        <button data-page="poems" onclick="showPage('poems')">قصائدي</button>
+        <button data-page="pulse" onclick="showPage('pulse')">حين تنبض الكلمات</button>
+        <button data-page="gallery" onclick="showPage('gallery')">الصور</button>
+        <button data-page="about" onclick="showPage('about')">من أنا</button>
+        <button data-page="contact" onclick="showPage('contact')">تواصل معي</button>
+        <button data-page="admin" onclick="showPage('admin')">لوحة التحكم</button>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="showPage('poems'); document.getElementById('searchInput')?.focus();">بحث</button>
+        <button class="btn" onclick="toggleTheme()">ليلي / نهاري</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page active">
+      <div class="hero">
+        <span class="badge" id="siteSloganBadge">شعاري: مكّنوني</span>
+        <h1 id="poetNameHero">مازن مكنوني</h1>
+        <p class="quote">«أنا من لم يجد في الحياة شيئًا يلهمه فصنعه بنفسه»</p>
+        <div class="actions">
+          <button class="btn primary" onclick="showPage('poems')">اقرأ قصائدي</button>
+          <button class="btn" onclick="showPage('about')">اكتشف عالمي</button>
+          <button class="btn" onclick="showPage('pulse')">حين تنبض الكلمات</button>
+          <button class="btn" onclick="showPage('poems')">الشعر</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">أحدث القصائد</h2>
+      <div class="grid" id="homePoems"></div>
+
+      <h2 class="section-title">أحدث الصور</h2>
+      <div class="grid" id="homePhotos"></div>
+
+      <h2 class="section-title">أحدث الفيديوهات</h2>
+      <div class="grid" id="homeVideos"></div>
+
+      <h2 class="section-title">اقتباس</h2>
+      <div class="card protected">
+        <p class="prose-text">«فربما لا أملك تغيير العالم، لكنني أملك قلمًا يستطيع أن يصنع عالمًا كاملًا، وربما لا أستطيع أن أعيش كل الحكايات، لكنني أستطيع أن أخلّدها بين السطور.»</p>
+      </div>
+    </section>
+
+    <section id="poems" class="page">
+      <h2 class="section-title">مكتبة القصائد</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="ابحث باسم القصيدة أو بكلمة..." oninput="renderPoems()" />
+        <select id="categoryFilter" onchange="renderPoems()">
+          <option value="الكل">كل التصنيفات</option>
+          <option>غزل</option><option>حب</option><option>حزن</option><option>شوق</option>
+          <option>فخر</option><option>خواطر</option><option>شعر حر</option>
+          <option>قصائد وطنية</option><option>تأملات</option>
+        </select>
+      </div>
+      <div class="grid" id="poemsList"></div>
+      <div id="poemReader" class="card protected" style="margin-top:28px; display:none;"></div>
+    </section>
+
+    <section id="pulse" class="page">
+      <h2 class="section-title">حين تنبض الكلمات</h2>
+      <div class="grid" id="pulseList"></div>
+    </section>
+
+    <section id="gallery" class="page">
+      <h2 class="section-title">معرض الصور</h2>
+      <div class="grid" id="galleryPhotos"></div>
+      <h2 class="section-title">معرض الفيديوهات</h2>
+      <div class="grid" id="galleryVideos"></div>
+    </section>
+
+    <section id="about" class="page">
+      <h2 class="section-title">من أنا — مازن مكنوني</h2>
+      <div class="card protected">
+        <p class="prose-text" id="aboutText"></p>
+        <p style="color:var(--gold); font-weight:700;">التواصل: +201095098804</p>
+      </div>
+    </section>
+
+    <section id="contact" class="page">
+      <h2 class="section-title">تواصل معي</h2>
+      <div class="card" style="max-width:600px;">
+        <p>واتساب مباشر: <strong dir="ltr">+201095098804</strong></p>
+        <input id="msgName" placeholder="اسمك" />
+        <textarea id="msgBody" rows="4" placeholder="اكتب رسالتك..."></textarea>
+        <button class="btn primary" onclick="sendMessage()">إرسال</button>
+        <p id="msgStatus" style="color:var(--gold);"></p>
+      </div>
+    </section>
+
+    <section id="admin" class="page">
+      <h2 class="section-title">لوحة التحكم</h2>
+      <div id="adminLogin" class="card" style="max-width:420px;">
+        <p>أدخل كلمة السر للوصول إلى لوحة التحكم:</p>
+        <input id="adminPass" type="password" placeholder="كلمة السر" />
+        <button class="btn primary" onclick="loginAdmin()">دخول</button>
+        <p id="loginErr" style="color:#e06c75;"></p>
+      </div>
+      <div id="adminPanel" style="display:none;">
+        <div class="admin-grid" id="adminStats"></div>
+        <div class="grid">
+          <div class="card">
+            <h3>إضافة قصيدة / نص</h3>
+            <input id="pTitle" placeholder="العنوان" />
+            <select id="pType">
+              <option value="poem">شعر</option>
+              <option value="pulse">حين تنبض الكلمات</option>
+            </select>
+            <select id="pCat">
+              <option>حزن</option><option>غزل</option><option>حب</option><option>شوق</option>
+              <option>فخر</option><option>خواطر</option><option>شعر حر</option>
+              <option>قصائد وطنية</option><option>تأملات</option>
+            </select>
+            <input id="pDate" type="date" />
+            <textarea id="pBody" rows="6" placeholder="اكتب النص هنا..."></textarea>
+            <button class="btn primary" onclick="addWork()">نشر</button>
+          </div>
+          <div class="card">
+            <h3>إضافة صورة</h3>
+            <input id="imgTitle" placeholder="وصف الصورة" />
+            <input id="imgAlbum" placeholder="الألبوم" />
+            <input id="imgUrl" placeholder="رابط الصورة (URL)" />
+            <button class="btn primary" onclick="addPhoto()">إضافة صورة</button>
+            <h3 style="margin-top:14px;">إضافة فيديو</h3>
+            <input id="vidTitle" placeholder="عنوان الفيديو" />
+            <input id="vidUrl" placeholder="رابط الفيديو" />
+            <button class="btn primary" onclick="addVideo()">إضافة فيديو</button>
+          </div>
+        </div>
+        <h3 class="section-title">إدارة الأعمال المنشورة</h3>
+        <div id="adminWorksList" class="grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="nameModal" onclick="if(event.target===this)closeNameModal()">
+    <div class="modal">
+      <h3 style="color:var(--gold); font-family:'Amiri',serif; font-size:1.8rem; margin-bottom:10px;">معنى اسم «مازن»</h3>
+      <p>في اللغة العربية، «مازن» هو السحاب المُثقل بالماء والخير والغيث، ويُكنّى به عن العطاء والنقاء والصفاء.</p>
+      <br />
+      <button class="btn primary" onclick="closeNameModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <footer>مَكنوُنِي — مازن مكنوني | جميع الحقوق محفوظة</footer>
+
+  <script>
+    const ADMIN_KEY = 'mazen&H';
+    const DEFAULT_DATA = {
+      visits: Number(localStorage.getItem('mak_visits') || 0) + 1,
+      about: `أنا والكتابة.. أكثر من مجرد حكاية
+
+لم تكن الكتابة بالنسبة لي مجرد هواية، ولم يكن الشعر يومًا مجرد كلمات تُرصّ بجوار بعضها لتصنع قافية؛ بل كان طريقتي الخاصة لفهم هذا العالم، ومحاولة لترجمة ما تعجز الكلمات العادية عن قوله.
+
+بدأت رحلتي مع الكتابة في الصف الأول الإعدادي، لم يكن ذلك بدافع الشهرة أو الرغبة في أن أصبح شاعرًا، بل لأنني كنت أمتلك بداخلي الكثير من المشاعر والأفكار التي لم أكن أعرف كيف أعبّر عنها. كنت أشعر بأشياء كثيرة، لكنني لم أجد الكلمات المناسبة لإخراجها إلى العالم، حتى اكتشفت أن الورقة تستطيع أن تسمعني دون أن تقاطعني، وأن القلم قد يفهم من صمتي أكثر مما يفهمه البشر من حديثي.
+
+ومن هنا بدأت الحكاية...
+
+وجدت نفسي في الشعر، وكأنني لم أكن أبحث عن موهبة جديدة، بل كنت أبحث عن الجزء الضائع مني. أصبح الشعر نافذتي التي أطل منها على أعماقي، ومساحتي التي أكون فيها على حقيقتي، دون خوف من سوء الفهم أو أحكام الآخرين. تعلمت أن بعض المشاعر لا تحتاج إلى تفسير، بل تحتاج فقط إلى أن تُكتب.
+
+أما الروايات، فكانت بالنسبة لي اكتشافًا آخر لمعنى الحياة. لطالما تساءلت: هل يُعقل أن يعيش الإنسان حياة واحدة فقط، بكل ما فيها من أحداث وتجارب ومشاعر؟ ثم أدركت أن هناك عالمًا آخر تمنحك إياه الكتب؛ عالمًا تستطيع فيه أن تعيش أكثر من حياة، دون أن تغادر مكانك.
+
+قرأت أكثر من 700 رواية، ولم تكن مجرد أرقام أو صفحات انتهيت منها، بل كانت أكثر من 700 حياة مختلفة عشتها بين السطور. عشت الإثارة وكأنني جزء من مغامرة لا أعرف نهايتها، وخضت عوالم الرعب بكل غموضها، وعرفت الحب من خلال حكاياته الرومانسية، وسافرت بين عوالم الخيال والفلسفة والغموض.
+
+اكتشفت أن الرواية تمنح الإنسان أعمارًا إضافية، وأن القارئ لا يعيش عمره فقط، بل يعيش أعمار كل الشخصيات التي يلتقي بها بين صفحات الكتب.
+
+وربما لهذا أحب القراءة والكتابة؛ لأنني أؤمن أن الإنسان أكبر من حياة واحدة، وأن بداخل كل منا عوالم كاملة لم تجد طريقها إلى النور بعد.
+
+أؤمن أن الكلمات ليست مجرد حروف، بل ذاكرة للمشاعر، وأن الكتابة محاولة لترك أثر من أرواحنا على هذا العالم قبل أن نمضي. فربما ينسى الناس وجوهنا، وربما تمر السنوات وتختفي تفاصيل كثيرة، لكن جملة صادقة قد تبقى في قلب شخص لم نلتقِ به يومًا.
+
+أنا لا أكتب لأنني أمتلك دائمًا ما أقوله، بل أكتب لأن بداخلي أشياء كثيرة تخشى أن تموت دون أن تُروى.
+
+وفي النهاية، لا أرى نفسي مجرد شخص يكتب الشعر ويقرأ الروايات، بل أرى نفسي إنسانًا يحاول أن يفهم الحياة بالكلمات، ويهرب أحيانًا إلى الكتب ليعود إلى واقعه أكثر فهمًا لنفسه.
+
+فإن كان لكل إنسان عمر واحد، فأنا أحاول أن أعيش أعمارًا كثيرة بالحروف، وأن أترك من روحي في كل قصيدة حكاية، وفي كل رواية حياة أخرى.
+
+شعاري: «مكّنوني»
+
+فربما لا أملك تغيير العالم، لكنني أملك قلمًا يستطيع أن يصنع عالمًا كاملًا، وربما لا أستطيع أن أعيش كل الحكايات، لكنني أستطيع أن أخلّدها بين السطور.`,
+      works: [
+        { id: 1, type: 'poem', title: 'أصبحت غريبًا على أحبتي', category: 'حزن', date: '2026-05-05', body: `كأنّي غريبٌ في زحامِ أحبّتي،
+فلا القلبُ مرتاحٌ ولا الروحُ تسكنُ.
+
+أُنادِي وجوهًا كانَ فيها أمانُنا،
+فلا أحدٌ يسمعُ، ولا أحدٌ يحزنُ.
+
+تغيّرتُ حتى لم أعدْ أعرفُ الذي
+أراهُ بمرآتي، وأينَ أنا أكونُ.
+
+وكم مرّةٍ قلتُ: غدًا سوفَ أبتسمُ،
+فجاءَ غدٌ آخرُ، والهمومُ تزيدُ.
+
+أخافُ من الأيامِ لا من مرورِها،
+فبعضُ الليالي في الفؤادِ لا تغيبُ.` },
+        { id: 2, type: 'poem', title: 'بين الحنين والكبرياء', category: 'فخر', date: '2026-05-04', body: `فقدتُكِ، لكنّي حفظتُ كرامتي
+ولم أمدَّ يدي لأسألَ عن رضاكِ
+
+أبكي فراقَكِ في الخفاءِ، وإنّني
+أبدو أمامَ الناسِ ثابتَ خطاكِ
+
+أعطيتُكِ من قلبي كثيرًا، ولم أجدْ
+إلا الغيابَ، فصنتُ قلبي عن جفاكِ
+
+أنا من إذا أحببتُ، كنتُ صادقًا
+وإذا رحلتِ، فلا أذلُّ لِهواكِ
+
+قد يشتكي قلبي من البعدِ، إنّما
+لا ينحني رأسي، ولو طالَ جفاكِ
+
+سأمضي عزيزَ النفسِ رغمَ فراقِنا
+وأحفظُ جميلَ الحبِّ دونَ رجوعِكِ` },
+        { id: 3, type: 'poem', title: 'عام بين قلبين', category: 'حب', date: '2026-05-03', body: `أحببتُها، وما كانَ الحبُّ ذنبًا
+ولكنَّ في دربِ الهوى خوفًا وتعبًا
+
+بينَنا عامٌ، وفي أعينِ الناسِ جدارْ
+هم يرونَ العمرَ عيبًا، ونراهُ اختيارْ
+
+يقولونَ: كيفَ تكونُ هي الأكبرَ؟
+وكأنَّ القلبَ يعرفُ من يختارُ ومن يُنكرْ
+
+قالوا: الرجالُ أكبرُ، والنساءُ أصغرْ
+وما علموا أنَّ الحبَّ أصدقُ من العمرْ
+
+يريدونَ للحبِّ قانونًا، وللقلبِ ميزانًا
+ويحسبونَ السنينَ، وينسونَ الإنسانَ
+
+أنا لا أخشى عامًا بيننا، ولا أخشى كلامًا
+لكن أخشى أن يُصبحَ حبُّنا حرامًا في أعينِهم وهمًا
+
+فما ذنبُ قلبٍ إذا أحبَّ بصدقٍ ووفاءْ؟
+وما ذنبُ روحٍ وجدتْ في روحٍ سكنًا وصفاءْ؟
+
+ما اخترتُها لأنَّها أصغرُ منّي،
+ولا أحببتُها لأنّي أكبرُ منها،
+ولكنّي حينَ رأيتُ عينيها
+ذابَ الكبرياءُ، وانطفأَ العناءُ،
+وسكتَ الكلامُ، وتكلّمَ الشعورُ،
+وعرفتُ أنَّ قلبي لم يعرفِ الحبَّ فقط،
+بل عرفَ الحنينَ والأنينَ،
+والشوقَ والفراقَ،
+والخوفَ من يومٍ
+يكونُ فيهِ حبُّنا ضحيةَ الأعرافِ والأذواقِ.` },
+        { id: 4, type: 'poem', title: 'كرامتي فوق الحنين', category: 'فخر', date: '2026-05-02', body: `يا قلبي لا تحزنْ عليها إنّها
+اختارتْ طريقَ البعدِ ثم تلاعبَتْ
+يا قلبي لا ترضَ المذلّةَ إنّني
+حرٌّ، وعزمي لا يلينُ ولا يَهِنْ
+أكرمتُها، وأعطيتُها من مهجتي
+حتى ظننتُ بأنّها لا تُبدِلُ
+لكنّها لمّا رأتْ صدقي لها
+علمتْ بأنّي في الوفاءِ الأجملُ` },
+        { id: 5, type: 'poem', title: 'لقد خُدعت', category: 'خواطر', date: '2026-05-01', body: `ليس كل من صافحك صافي الفؤاد، ولا كل من ابتسم لك خالٍ من السواد. فبعض الوجوه تخفي خلف الوداد عداوة، وبعض القلوب يضيق صدرها حين ترى لك زيادة. فامضِ بطريقك، ولا تلتفت للوراء، فالشمس لا تشغلها بمن يزعجه الضياء. ومن عجز عن بلوغ النور يومًا، ظل يراقبه ويسمي إشراقه غرورًا!` },
+        { id: 6, type: 'pulse', title: 'أشخاص لا يجيدون التعبير عن مشاعرهم', category: 'تأملات', date: '2026-05-05', body: `فيه ناس بتحبك جدًا، لكن عمرها ما بتعرف تقولك إنها بتحبك...
+
+ناس ممكن يكون جواها كلام كتير، ومشاعر أكبر من إنها تتوصف، لكن أول ما تيجي تعبّر عنها، تلاقي الكلام اختفى، وكأن لسانها مش قادر يترجم اللي قلبها حاسس بيه.
+
+هو الشخص اللي ممكن يكون مشتاقلك، لكنه مش هيقولك وحشتني.
+
+واللي ممكن يكون فرحان بوجودك، لكنه مش هيعرف يبيّن فرحته.
+
+واللي ممكن يكون محتاج حضنك، لكنه بدل ما يطلبه، يفضل ساكت ومستني اللحظة اللي تقرّبوا فيها من بعض من غير ما يضطر يطلب.
+
+مش لأنه مش بيحب، ولا لأنه مش بيحس...
+
+لكن لأنه ببساطة مش متعود يعبّر.
+
+يمكن اتربّى في بيت مفيهوش حد بيقول كلمة بحبك، ولا حد بيعرف يعبّر عن حنانه بالكلام أو الأحضان.
+
+يمكن اتعود من صغره إنه يخبي حزنه، وما يبيّنش ضعفه، وإن الدموع حاجة لازم يخبّيها عن عيون الناس.
+
+ومع الوقت، بقى مش عارف يعبّر حتى عن فرحته.
+
+تلاقيه بيسمع خبر حلو، ومن جواه فرحان جدًا، لكن ملامحه ثابتة وكأنه مفيش حاجة حصلت.
+
+وتلاقيه زعلان من موقف وجعه، لكنه يرد بكل هدوء: عادي، مفيش مشكلة.
+
+مع إن الحقيقة إن فيه مشكلة، وإنه متضايق، وإن الكلام مأثر فيه أكتر بكتير مما هو مبيّن.
+
+وأحيانًا الناس بتفهمه غلط...
+
+يفتكروا إنه بارد، أو إنه مش مهتم، أو إن وجودهم في حياته مش فارق معاه.
+
+لكن محدش بيفكر إن فيه ناس مشكلتها مش في قلة المشاعر، مشكلتها إنها مش عارفة تطلع المشاعر دي للنور.
+
+والأصعب إن الشخص نفسه ساعات بيكون عايز يتغير.
+
+بيبقى نفسه يقول لحد إنه بيحبه، ونفسه يحضن شخص غالي عليه من غير ما يحس إنه بيعمل حاجة غريبة، ونفسه يعرف يعبّر عن زعله بدل ما يفضل ساكت لحد ما كل حاجة تتراكم جواه.
+
+لكنه في كل مرة بيقف قدام مشاعره عاجز عن التعبير.
+
+كأن فيه مسافة بين اللي حاسس بيه واللي قادر يقوله.
+
+بس الحقيقة إن المشاعر مش دايمًا بتحتاج كلام، وإن فيه ناس بتعبّر عن حبها بأفعال صغيرة يمكن محدش ياخد باله منها.
+
+فيه اللي بيفتكر تفاصيلك، واللي بيطمن عليك بطريقته، واللي بيحاول يساعدك من غير ما تطلب، واللي ممكن ما يقولكش خليك جنبي، لكنه دايمًا بيكون موجود وقت احتياجك.
+
+ومع ذلك، ده مش معناه إن التعبير مش مهم، أو إن اللي حوالينا المفروض يفضلوا يخمّنوا إحنا حاسين بإيه.
+
+لأن الكلمة الحلوة بتفرق، والحضن ساعات بيكون أبلغ من ألف كلمة، وإنك تقول لشخص إنه غالي عندك مش ضعف ولا حاجة تستدعي الخجل.
+
+وفي النهاية...
+
+مش كل شخص ساكت قلبه فاضي، ومش كل شخص ملامحه هادية مشاعره قليلة.
+
+فيه ناس جواها كلام لو اتحكى ممكن يملأ كتب، لكنهم لسه بيتعلموا إزاي ينطقوا أول كلمة.
+
+وأحيانًا، أصعب لغة ممكن يتعلمها الإنسان، هي إنه يعبّر عن اللي جواه.` },
+        { id: 7, type: 'pulse', title: 'أن أكون غريبًا وسط أقرب الناس إليّ', category: 'تأملات', date: '2026-05-04', body: `مش أصعب حاجة في الدنيا إنك تكون لوحدك...
+
+أحيانًا الأصعب بكتير إنك تكون وسط ناس كتير، ومع ذلك تحس إنك غريب، وإن مفيش حد فيهم قادر يفهمك بالشكل اللي أنت محتاجه.
+
+إنك تقعد وسط أهلك وأصحابك، وتشاركهم الكلام والضحك، وتحكي معاهم تفاصيل يومك، لكن تفضل جواك حاجات كتير عمرك ما عرفت تحكيها لحد.
+
+مش لأنك مش عايز تتكلم، لكن لأنك في أوقات كتير بتحس إن الكلام مش هيوصل، وإن مهما حاولت تشرح اللي جواك، محدش هيقدر يفهمه بالطريقة اللي أنت حاسس بيها.
+
+هو إنك تكون متضايق، والناس حواليك شايفين إنك طبيعي.
+
+وإنك تكون محتاج حد يسألك مالك بجد، مش مجرد سؤال بيتقال من باب المجاملة.
+
+وإنك أحيانًا تسكت، مش لأن مفيش كلام عندك، لكن لأنك تعبت من إنك تشرح نفسك كل مرة.
+
+والغريب إنك ممكن تكون معروف عند ناس كتير...
+
+عارفين اسمك، وطريقة كلامك، والحاجات اللي بتحبها، والمواقف اللي بتضحكك.
+
+لكن هل فعلًا حد فيهم يعرف إيه اللي بيوجعك؟ أو إيه اللي بيخوفك؟ أو إيه الحاجات اللي بتفضل تفكر فيها لما اليوم يخلص والكل ينام؟
+
+فيه فرق كبير بين إن الناس تعرفك، وإن الناس تفهمك.
+
+وأحيانًا بنكون محاطين بناس بتحبنا فعلًا، لكنهم مش عارفين يوصلوا للجزء اللي جوانا اللي محتاج يتفهم.
+
+ومع الوقت، ممكن تتعود تخبي تفاصيل كتير عن نفسك.
+
+تبطل تحكي عن الحاجات اللي مضايقاك، وتختصر إجاباتك في كلمة «الحمد لله»، حتى لو جواك كلام كتير.
+
+وتبدأ تفضّل الصمت على إنك تدخل في حوار طويل تحاول فيه تشرح إحساس مش عارف توصفه من الأساس.
+
+لكن الإنسان مهما حاول يتظاهر إنه مش محتاج حد يفهمه، بيفضل جواه احتياج بسيط جدًا...
+
+إنه يلاقي شخص يقدر يكون على طبيعته معاه، من غير ما يختار كلماته بعناية، ومن غير ما يخاف إن كلامه يتفهم غلط.
+
+شخص يسمعه من غير ما يقاطعه، ويفهم سكوته من غير ما يضغط عليه، ويتقبل اختلافه من غير ما يحاول يغيّره.
+
+لأن كل واحد فينا محتاج يحس إنه مش مضطر يمثل دور معين عشان يكون مقبول.
+
+وفي النهاية...
+
+مش شرط تلاقي حد يفهمك في كل حاجة، ومش لازم كل الناس تعرف كل اللي جواك.
+
+لكن مهم تلاقي مساحة تقدر تكون فيها نفسك، من غير خوف أو تكلّف.
+
+لأن أصعب إحساس مش إنك تكون غريب عن الناس...
+
+أصعب إحساس إنك تضطر تكون غريب عن نفسك، عشان تعرف تعيش وسطهم.` },
+        { id: 8, type: 'pulse', title: 'أن تحب شخص لا يحبك', category: 'تأملات', date: '2026-05-03', body: `الحب من طرف واحد مش مجرد إنك تحب شخص وهو مش بيحبك...
+
+الحب من طرف واحد هو إنك تعيش حكاية كاملة مع شخص، بينما هو ممكن يكون مش عارف أصلًا إنك بتفكر فيه بالشكل ده.
+
+هو إنك تستنى رسالة منه، رغم إنه عمره ما وعدك إنه هيبعت.
+
+وإنك تفرح بكلمة بسيطة يقولها، وتفضل تفكر فيها طول اليوم، بينما هو ممكن يكون نسي إنه قالها من الأساس.
+
+هو إنك تحفظ تفاصيله الصغيرة...
+
+طريقة كلامه، ضحكته، الحاجات اللي بيحبها، وحتى أبسط المواقف اللي جمعتكم.
+
+وفي المقابل، ممكن يكون هو مش فاكر آخر مرة اتكلمتوا فيها.
+
+وأصعب حاجة في الحب من طرف واحد...
+
+إنك بتكون عارف إنك مش من حقك تطلب منه حاجة.
+
+مش من حقك تعاتبه على غيابه، ولا تسأله ليه اتغير، ولا حتى تفهمه إن تصرفاته البسيطة بتفرق معاك بالشكل ده.
+
+لأنه ببساطة عمره ما وعدك بحاجة.
+
+أنت اللي اخترت تحبه، وأنت اللي بنيت جواك أمل إن ممكن في يوم يشوفك بنفس الطريقة اللي أنت شايفه بيها.
+
+وفي أوقات كتير، بتقنع نفسك إن فيه أمل...
+
+إن يمكن هو كمان حاسس، ويمكن بيخبي، ويمكن الظروف هي اللي مانعاه.
+
+لكن الحقيقة إننا ساعات بنتمسك باحتمالات إحنا نفسنا مش متأكدين منها، لمجرد إن فكرة إن الشخص ده مش بيحبنا بتكون أصعب من إننا نفضل مستنيين.
+
+والغريب إنك ممكن تكون وسط ناس كتير، وتضحك وتتكلم وتعيش يومك بشكل طبيعي، لكن مجرد ما اسمه ييجي قدامك، كل حاجة جواك تتغير.
+
+تفتكر كلامه، وتراجع مواقف قديمة، وتسأل نفسك:
+
+يا ترى كان فيه فرصة فعلًا؟ ولا أنا كنت لوحدي اللي شايف إن فيه حاجة مميزة بينا؟
+
+ومع الوقت بتكتشف إن مش كل شخص بنحبه لازم يكون من نصيبنا، وإن مش كل المشاعر الصادقة لازم تنتهي بحكاية جميلة.
+
+بس ده مش معناه إنك تفضل واقف عند شخص مش بيختارك.
+
+لأنك تستحق تكون في حياة حد مش محتاج تفضل طول الوقت تحاول تلفت انتباهه.
+
+حد يفرح بوجودك، ويسأل عن غيابك، ويختارك من غير ما تضطر تفسر له كل مرة إنك تستحق الاختيار.
+
+وفي النهاية...
+
+يمكن أصعب درس في الحب مش إنك تعرف تحب حد، لكن إنك تعرف إمتى تتوقف عن انتظار حب مش جاي.
+
+لأن مش كل شخص سكن قلبك، كان مقدّر له يسكن حياتك.` },
+        { id: 9, type: 'pulse', title: 'ذاكرة لا تعرف النسيان', category: 'تأملات', date: '2026-05-02', body: `الفقدان مش مجرد إن شخص يمشي من حياتك
+
+الفقدان هو إن الدنيا تكمل... وهو لأ
+
+هو إنك كل يوم تفتكر إنك هتسمع صوته
+
+أو هتشوفه داخل من الباب
+
+وبعدين تفتكر إنه مش هيرجع تاني
+
+في ناس لما بتموت
+
+بتاخد معاها جزء من روحنا
+
+وجزء من الضحكة اللي كانت في وشنا
+
+وجزء من الأمان اللي كنا حاسين بيه
+
+وأصعب حاجة في الفقد
+
+إن الحياة مبتقفش
+
+الناس بتكمل شغلها
+
+وتضحك
+
+وتخرج
+
+وأنت بتحاول تتعلم إزاي تعيش من غير شخص كنت متخيل إنه هيكون معاك العمر كله
+
+وفي لحظات
+
+كل اللي بتتمناه
+
+دقيقة واحدة بس
+
+تشوفه فيها
+
+وتحضنه
+
+وتقوله كلام كان نفسك تقوله
+
+لكن الوقت خلاص خلص
+
+وبيفضل الندم ساكن جواك
+
+كل ذكرى بترجع
+
+كل مكان كان موجود فيه
+
+كل صورة
+
+كل صوت
+
+كل حاجة بتفكرك إنه كان هنا
+
+وبقى مجرد ذكرى
+
+بيقولوا إن الوقت بيعالج
+
+لكن الحقيقة
+
+الوقت بيعلمنا إزاي نتعايش مع الوجع
+
+مش إزاي ننساه
+
+لأن في أشخاص
+
+غيابهم عمره ما بيتعوض
+
+والحنين ليهم
+
+بيفضل ساكن في القلب مهما عدت السنين
+
+ولو فقدت حد بتحبه
+
+فاسمح لنفسك تحزن
+
+وافتكره بالدعاء
+
+وبكل لحظة حلوة كانت بينكم
+
+لأن اللي بنحبهم بجد
+
+يمكن يغيبوا عن عيوننا
+
+لكن عمرهم ما بيغيبوا عن قلوبنا` },
+        { id: 10, type: 'pulse', title: 'في زحام الأيام', category: 'تأملات', date: '2026-05-01', body: `في زحام الأيام، بننسى نفسنا أحيانًا...
+
+بننشغل بتفاصيل الحياة، وبنجري وراء حاجات كتير، ونفضل نحاول نلحق كل حاجة، لحد ما نكتشف إننا نسينا نعيش.
+
+تمر الأيام بسرعة، ويعدّي يوم ورا يوم، وإحنا مستنيين اللحظة اللي نحس فيها إن كل حاجة بقت كويسة، وإننا أخيرًا وصلنا للمكان اللي كنا بنحلم بيه.
+
+لكن الغريب إن كل ما بنوصل لحاجة، بنبدأ ندور على حاجة تانية، وكأن الإنسان طول عمره بيجري وراء شيء مش عارف إمتى هيوصله.
+
+وسط كل ده، بننسى إن أبسط اللحظات ممكن تكون أجمل ما في العمر.
+
+قعدة هادية مع ناس بنحبهم، ضحكة من القلب، مكالمة من شخص غالي، أو حتى يوم عادي يعدّي من غير أخبار حزينة.
+
+بنفتكر إن السعادة لازم تكون في الأحداث الكبيرة، مع إن أوقات كتير بتكون مستخبية في تفاصيل صغيرة إحنا مش بنديها حقها.
+
+وبين شغل ومسؤوليات، وأحلام مؤجلة، وحاجات بنحاول نصلحها، بننسى نسأل نفسنا سؤال بسيط:
+
+إحنا مبسوطين فعلًا؟ ولا إحنا بس متعودين نكمل؟
+
+يمكن الحياة مش هتدينا كل اللي بنتمناه، ومش كل الأيام هتكون بالشكل اللي رسمناه في خيالنا، لكن ده مش معناه إننا نستنى الظروف المثالية عشان نسمح لنفسنا نكون سعداء.
+
+فمش لازم كل حاجة تكون مكتملة عشان نرضى، ومش لازم كل الطرق تكون واضحة عشان نبدأ نمشي.
+
+وأحيانًا، كل اللي محتاجينه إننا نهدي شوية، ونبص حوالينا، ونلاحظ الحاجات اللي كانت موجودة طول الوقت وإحنا مشغولين عنها.
+
+وفي النهاية...
+
+الحياة مش مجرد أيام بنعدّيها، ولا سباق لازم نكون فيه سابقين غيرنا.
+
+الحياة تفاصيل صغيرة، وذكريات بتتكوّن، وأشخاص بيعدّوا في طريقنا، ولحظات مش بنعرف قيمتها غير لما تبقى مجرد ذكرى.
+
+فلا تنشغل بمحاولة الوصول إلى الحياة التي تتمناها، لدرجة أنك تنسى أن تعيش الحياة التي بين يديك.` }
+      ],
+      photos: [],
+      videos: []
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem('maknoni_db_v1');
+      if (!saved) {
+        localStorage.setItem('mak_visits', String(DEFAULT_DATA.visits));
+        localStorage.setItem('maknoni_db_v1', JSON.stringify(DEFAULT_DATA));
+        return structuredClone(DEFAULT_DATA);
+      }
+      const parsed = JSON.parse(saved);
+      parsed.visits = Number(localStorage.getItem('mak_visits') || parsed.visits || 1);
+      return parsed;
+    }
+
+    let DB = loadState();
+    let isAdmin = false;
+
+    function saveState() {
+      localStorage.setItem('maknoni_db_v1', JSON.stringify(DB));
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.protected')) e.preventDefault();
+    });
+
+    function showPage(id) {
+      document.querySelectorAll('section.page').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-links button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    }
+
+    function openNameModal() { document.getElementById('nameModal').classList.add('open'); }
+    function closeNameModal() { document.getElementById('nameModal').classList.remove('open'); }
+
+    function shareWork(title) {
+      const url = location.href;
+      if (navigator.share) navigator.share({ title, url }).catch(() => {});
+      else { navigator.clipboard?.writeText(url); alert('تم نسخ رابط المشاركة'); }
+    }
+
+    function openPoem(id) {
+      const item = DB.works.find(w => w.id === id);
+      if (!item) return;
+      showPage('poems');
+      const box = document.getElementById('poemReader');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <span class="badge">${item.category} • ${item.date}</span>
+        <h3 style="font-family:'Amiri',serif; font-size:2rem; color:var(--gold); margin:10px 0;">${item.title}</h3>
+        <p style="color:var(--muted); margin-bottom:14px;">الكاتب: مازن مكنوني</p>
+        <div class="poem-text">${item.body}</div>
+        <div class="actions" style="justify-content:flex-start; margin-top:18px;">
+          <button class="btn primary" onclick="shareWork('${item.title.replace(/'/g, '')}')">مشاركة</button>
+        </div>
+      `;
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderPoems() {
+      const q = (document.getElementById('searchInput')?.value || '').trim();
+      const cat = document.getElementById('categoryFilter')?.value || 'الكل';
+      const poems = DB.works
+        .filter(w => w.type === 'poem')
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter(w => (cat === 'الكل' || w.category === cat) && (!q || w.title.includes(q) || w.body.includes(q)));
+
+      document.getElementById('poemsList').innerHTML = poems.map(p => `
+        <div class="card">
+          <span class="badge">${p.category} • ${p.date}</span>
+          <h3>${p.title}</h3>
+          <p class="protected" style="color:var(--muted);">${p.body.slice(0, 90)}...</p>
+          <button class="btn primary" onclick="openPoem(${p.id})">قراءة القصيدة كاملة</button>
+        </div>
+      `).join('') || '<p>لا توجد قصائد مطابقة.</p>';
+    }
+
+    function renderAll() {
+      document.getElementById('aboutText').textContent = DB.about;
+      const poems = DB.works.filter(w => w.type === 'poem').sort((a, b) => b.date.localeCompare(a.date));
+      const pulses = DB.works.filter(w => w.type === 'pulse').sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById('homePoems').innerHTML = poems.slice(0, 3).map(p => `
+        <div class="card">
+          <span class="badge">${p.category} • ${p.date}</span>
+          <h3>${p.title}</h3>
+          <button class="btn primary" onclick="openPoem(${p.id})">اقرأ القصيدة</button>
+        </div>
+      `).join('');
+
+      document.getElementById('pulseList').innerHTML = pulses.map(item => `
+        <div class="card protected">
+          <span class="badge">${item.category} • ${item.date}</span>
+          <h3 style="color:var(--gold); font-family:'Amiri',serif; font-size:1.7rem;">${item.title}</h3>
+          <div class="prose-text">${item.body}</div>
+          <button class="btn" onclick="shareWork('${item.title.replace(/'/g, '')}')">مشاركة</button>
+        </div>
+      `).join('');
+
+      const photoHtml = DB.photos.length
+        ? DB.photos.map(ph => `<div class="card"><img class="media-img" src="${ph.url}" alt="${ph.title}" /><strong>${ph.title}</strong><small>${ph.album || ''}</small></div>`).join('')
+        : '<div class="card"><p>مساحة جاهزة لإضافة صورك من لوحة التحكم.</p></div>';
+      document.getElementById('homePhotos').innerHTML = photoHtml;
+      document.getElementById('galleryPhotos').innerHTML = photoHtml;
+
+      const vidHtml = DB.videos.length
+        ? DB.videos.map(v => `<div class="card"><strong>${v.title}</strong><a href="${v.url}" target="_blank" style="color:var(--gold);">مشاهدة الفيديو</a></div>`).join('')
+        : '<div class="card"><p>مساحة جاهزة لإضافة فيديوهاتك وإلقاءاتك من لوحة التحكم.</p></div>';
+      document.getElementById('homeVideos').innerHTML = vidHtml;
+      document.getElementById('galleryVideos').innerHTML = vidHtml;
+
+      renderPoems();
+      renderAdmin();
+    }
+
+    function loginAdmin() {
+      const val = document.getElementById('adminPass').value;
+      if (val === ADMIN_KEY) {
+        isAdmin = true;
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        renderAdmin();
+      } else {
+        document.getElementById('loginErr').textContent = 'كلمة السر غير صحيحة.';
+      }
+    }
+
+    function renderAdmin() {
+      if (!isAdmin) return;
+      const poemsCount = DB.works.filter(w => w.type === 'poem').length;
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat"><strong>${poemsCount}</strong>القصائد</div>
+        <div class="stat"><strong>${DB.photos.length}</strong>الصور</div>
+        <div class="stat"><strong>${DB.videos.length}</strong>الفيديوهات</div>
+        <div class="stat"><strong>${DB.visits}</strong>الزيارات</div>
+      `;
+      document.getElementById('adminWorksList').innerHTML = DB.works.map(w => `
+        <div class="card">
+          <span class="badge">${w.type === 'poem' ? 'شعر' : 'حين تنبض الكلمات'} • ${w.category}</span>
+          <strong>${w.title}</strong>
+          <button class="btn" onclick="deleteWork(${w.id})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function addWork() {
+      const title = document.getElementById('pTitle').value.trim();
+      const body = document.getElementById('pBody').value.trim();
+      if (!title || !body) return;
+      DB.works.unshift({
+        id: Date.now(),
+        type: document.getElementById('pType').value,
+        category: document.getElementById('pCat').value,
+        date: document.getElementById('pDate').value || new Date().toISOString().slice(0, 10),
+        body
+      });
+      saveState();
+      document.getElementById('pTitle').value = '';
+      document.getElementById('pBody').value = '';
+      renderAll();
+      alert('تمت الإضافة بنجاح.');
+    }
+
+    function deleteWork(id) {
+      DB.works = DB.works.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function addPhoto() {
+      const title = document.getElementById('imgTitle').value.trim();
+      const album = document.getElementById('imgAlbum').value.trim();
+      const url = document.getElementById('imgUrl').value.trim();
+      if (!title || !url) return;
+      DB.photos.unshift({ id: Date.now(), title, album, url });
+      saveState();
+      renderAll();
+    }
+
+    function addVideo() {
+      const title = document.getElementById('vidTitle').value.trim();
+      const url = document.getElementById('vidUrl').value.trim();
+      if (!title || !url) return;
+      DB.videos.unshift({ id: Date.now(), title, url });
+      saveState();
+      renderAll();
+    }
+
+    function sendMessage() {
+      const n = document.getElementById('msgName').value.trim();
+      const b = document.getElementById('msgBody').value.trim();
+      if (!n || !b) return;
+      document.getElementById('msgStatus').textContent = 'تم تسجيل رسالتك محليًا؛ وللإرسال المباشر على واتساب يمكنك التواصل على +201095098804.';
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
