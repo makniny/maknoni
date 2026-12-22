@@ -36,7 +36,7 @@ const grid=(l,f)=>`<div class="grid">${l.map(f).join('')||'<div class="card">أ�
 const socials=()=>(S.whatsapp?`<a class="btn" href="https://wa.me/${e(S.whatsapp.replace(/\D/g,''))}">واتساب</a>`:'')+['facebook','instagram','tiktok','youtube'].filter(k=>S[k]).map(k=>`<a class="btn" href="${link(S[k])}">${FIELDS[k]}</a>`).join('');
 
 const V={
-home(){const f=of('poem').find(x=>x.featured),all=of('poem').concat(of('pulse'));const q=S.quote||'';
+home(){const f=of('poem').find(x=>x.featured),q=S.quote||'';
  return `<div class="c">${S.hero?`<img src="${link(S.hero)}">`:''}<h1>${e(S.name)}</h1><p class="text">${e(S.tagline)}</p><a class="btn" href="#poems">اقرأ قصائدي</a><a class="btn" href="#about">اكتشف عالمي</a><a class="btn" href="#pulse">حين تنبض الكلمات</a></div>
  ${f?'<h2>قصيدة مميزة</h2>'+card(f):''}<h2>أحدث القصائد</h2>${grid(of('poem').slice(0,3),card)}<h2>أحدث الصور</h2>${grid(of('photo').slice(0,3),media)}<h2>أحدث الفيديوهات</h2>${grid(of('video').slice(0,3),media)}
  ${q?`<div class="card c text">${e(q)}</div>`:''}<h2>عن الشاعر</h2><p class="text">${e((S.about||'').slice(0,250))}…</p><div class="c">${socials()}</div>`},
@@ -74,7 +74,7 @@ async function save(){const o={};COLS.forEach(k=>o[k]=$('#'+k).value);o.date||=n
 function edit(id){const x=I.find(i=>i.id===id);[...COLS,'id'].forEach(k=>$('#'+k).value=x[k]??'');$('#featured').checked=x.featured;$('#id').scrollIntoView();scrollBy(0,-100)}
 async function del(id){if(confirm('حذف نهائي؟')){fail(await db.from('items').delete().eq('id',id));await refresh()}}
 async function saveSettings(){const d={copy:$('#s_copy').checked};Object.keys(FIELDS).forEach(k=>d[k]=$('#s_'+k).value);fail(await db.from('settings').update({data:d}).eq('id',1));await refresh()}
-(async()=>{try{db=supabase.createClient(URL_,KEY);await load();V_=(await db.rpc('hit')).data;addEventListener('hashchange',render);render()}catch(x){$('#app').textContent='الموقع لسه متوصلش بقاعدة البيانات. اتبع خطوات الإعداد. ('+x.message+')'}})();
+(async()=>{try{db=supabase.createClient(URL_,KEY);await load();V_=(await db.rpc('hit')).data;addEventListener('hashchange',render);render()}catch(x){$('#app').innerHTML='<p>تعذر الاتصال بقاعدة البيانات: '+e(x.message)+'</p><p dir="ltr">URL='+e(URL_)+'<br>SDK='+typeof window.supabase+'</p>'}})();
 </script><style>#ink{position:fixed;top:0;right:0;height:3px;background:var(--g);z-index:9}#tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}#tools button{display:flex;gap:6px;align-items:center;color:var(--g)}#tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .7s}#tools button:hover svg{transform:rotate(180deg)}#say{position:fixed;bottom:20px;inset-inline:16px;background:var(--s);border:1px solid var(--g);border-radius:14px;padding:14px;text-align:center;z-index:9}#say:empty{display:none}</style>
 <div id="ink"></div><div id="tools"></div><div id="say" class="text" onclick="this.textContent=''"></div>
 <script>
